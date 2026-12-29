@@ -1,0 +1,11 @@
+[Unit]
+Description=Compare the network with the previous nmap scan
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+StateDirectory=lan-watch
+ExecStart=/opt/lan-watch/watch.sh 192.168.1.0/24
+# 1 means that something changed, not that the check failed
+SuccessExitStatus=1

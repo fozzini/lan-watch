@@ -1,4 +1,4 @@
-"""Compare two nmap scans of a network: new devices, missing devices, changed ports."""
+"""Compare two nmap scans of a network, or one scan with a list of approved devices."""
 import argparse
 import xml.etree.ElementTree as ET
 
@@ -50,16 +50,32 @@ def compare(before, after):
     return sorted(changes)
 
 
+def load_approved(path):
+    """One MAC or IP address per line. Anything after # is a comment."""
+    with open(path, encoding="utf-8") as f:
+        return {line.split("#")[0].strip().upper() for line in f} - {""}
+
+
+def unknown(scan, approved):
+    return sorted(f"UNKNOWN   {label(d)}, {key}" if key != d["ip"] else f"UNKNOWN   {label(d)}"
+                  for key, d in scan.items() if not {key.upper(), d["ip"].upper()} & approved)
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("before")
-    p.add_argument("after")
+    p.add_argument("scan", nargs="+", help="nmap XML files: before and after, or only one with --approved")
+    p.add_argument("--approved", metavar="FILE", help="list of approved MAC or IP addresses")
     a = p.parse_args(argv)
+    if len(a.scan) > 2 or (len(a.scan) == 1 and not a.approved):
+        p.error("give two scans, or one scan with --approved")
     try:
-        changes = compare(load_scan(a.before), load_scan(a.after))
+        scans = [load_scan(path) for path in a.scan]
+        changes = compare(*scans) if len(scans) == 2 else []
+        if a.approved:
+            changes += unknown(scans[-1], load_approved(a.approved))
     except (OSError, ValueError, ET.ParseError) as e:
         p.error(str(e))
-    print("\n".join(changes) or "No change")
+    print("\n".join(changes) or "Nothing to report")
     return 1 if changes else 0
 
 
