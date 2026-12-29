@@ -4,6 +4,8 @@
 
 🇫🇷 Compare deux scans nmap d'un réseau et liste ce qui a changé : nouveaux équipements, équipements disparus, ports ouverts ou fermés.
 
+<p dir="rtl">🇸🇦 يقارن بين فحصين لشبكة باستخدام nmap ويعرض ما تغيّر: أجهزة جديدة، أجهزة غائبة، منافذ فُتحت أو أُغلقت.</p>
+
 ## Use
 
 Ubuntu 22.04 or later. Install nmap first:
